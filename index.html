@@ -50,7 +50,7 @@ nav .btn{min-height:44px;padding:0 16px;white-space:nowrap}
 @media(max-width:420px){.logo img{height:32px}nav .btn{padding:0 12px;font-size:15px}}
 
 /* calculator card */
-.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 60px -24px rgba(32,40,121,.45);border-top:5px solid var(--acc);overflow:hidden}
+.card{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 60px -24px rgba(32,40,121,.45);border-top:5px solid var(--acc);overflow:hidden}
 .card-top{background:var(--panel);padding:16px 22px;border-bottom:1px solid var(--line)}
 .prog-row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:8px}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -82,7 +82,9 @@ input:focus{border-color:var(--link);outline:none;box-shadow:0 0 0 3px rgba(0,80
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--head);color:#fff}
 .fields{display:grid;gap:12px}
-.fields label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.card label,.card p,.card li,.card td{color:var(--ink)}.card .hint,.card .small,.card .costs small{color:var(--mute)}.card .err{color:#b3141b}
+.fields label{display:grid;gap:6px;font-weight:500;font-size:15px;margin:0}
+.fields .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--mute);line-height:1.45;margin-top:4px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);line-height:1.45;margin-top:4px}
 .consent input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--head)}
 .small{font-size:13px;color:var(--mute)}
