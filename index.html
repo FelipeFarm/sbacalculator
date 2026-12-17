@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBA loan estimate calculator</title>
+<meta name="claude:search" content="Landing page with a 10-question SBA 7(a) loan estimate calculator. A business owner answers questions about loan purpose, cash flow, debt, credit and down payment, leaves contact details, and sees an estimated loan range, monthly payment and closing costs. Navy photo hero and white sections in navy and red, with photos of business owners and a stacked bar showing how lenders size a loan from cash flow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* SBA Loan Guy brand (from sbaloanguy.com): navy #202879, red #da2128, blue #0050bd. Light only, like the main site. */
+:root{color-scheme:light;
+ --bg:#ffffff;--ink:#1a1b1f;--head:#202879;--mute:#4f5568;
+ --panel:#f3f5fa;--line:#dde1ec;
+ --acc:#da2128;--acc-ink:#ffffff;--link:#0050bd;
+ --band:#202879;--band-ink:#ffffff;
+ --ok:#0b6b3a;--ok-bg:#e2f4e9;--warn:#8a4b00;--warn-bg:#fff2da}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--head);font-family:Lexend,"Helvetica Neue",Arial,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;line-height:1.25}
+p{margin:0 0 1em}a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px)}
+button,input,select{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--head);border:2px solid var(--head)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Lexend,"Helvetica Neue",Arial,sans-serif;color:var(--ink);text-decoration:none}
+.logo img{display:block;height:40px;width:auto}
+nav .btn{min-height:44px;padding:0 16px;white-space:nowrap}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-areas:"i c" "t c";grid-template-rows:auto 1fr;column-gap:clamp(28px,5vw,72px);row-gap:0;align-items:start;padding-block:clamp(32px,5vw,72px)}.hero-band{background:linear-gradient(90deg,rgba(32,40,121,.95) 0%,rgba(32,40,121,.86) 45%,rgba(32,40,121,.55) 100%),url(images/hero.jpg) 30% center/cover #202879;color:#fff}.hero-band h1{color:#fff}.hero-band .hero .lede{color:#dfe2f5}.hero-band .trust span{color:#cfd3f0}.hero-band .trust svg{color:#fff}.hero-band .card{border-color:transparent;border-top:5px solid var(--acc)}.intro{grid-area:i}.hero .card{grid-area:c}.trust{grid-area:t}
+.hero .lede{font-size:18px;color:var(--mute);max-width:34em;margin-bottom:20px}
+.trust{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:14px}
+.trust li{display:flex;gap:12px;align-items:flex-start}
+.trust svg{flex:none;width:24px;height:24px;color:var(--head);margin-top:1px}
+.trust b{display:block}
+.trust span{color:var(--mute);font-size:15px}
+@media(max-width:900px){.hero-band{background:linear-gradient(rgba(32,40,121,.92),rgba(32,40,121,.92)),url(images/hero.jpg) 30% center/cover #202879}.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "c" "t";row-gap:20px}.trust{margin-top:8px}}
+@media(max-width:420px){.logo img{height:32px}nav .btn{padding:0 12px;font-size:15px}}
+
+/* calculator card */
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 60px -24px rgba(32,40,121,.45);border-top:5px solid var(--acc);overflow:hidden}
+.card-top{background:var(--panel);padding:16px 22px;border-bottom:1px solid var(--line)}
+.prog-row{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:8px}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--head);border-radius:99px;transition:width .3s}
+.card-body{padding:24px 22px 22px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step .hint{color:var(--mute);font-size:15px;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 16px;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
+.opt:hover{border-color:var(--head)}
+.opt[aria-pressed=true]{border-color:var(--head);background:#eef0fb}
+.opt::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.opt[aria-pressed=true]::before{border:6px solid var(--head)}
+.money{position:relative}
+.money span{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:600}
+input[type=text],input[type=email],input[type=tel]{width:100%;min-height:54px;padding:12px 16px;font-size:18px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.money input{padding-left:32px;font-weight:600}
+input:focus{border-color:var(--link);outline:none;box-shadow:0 0 0 3px rgba(0,80,189,.2)}
+.err{color:#b3141b;font-size:14px;min-height:20px;margin:8px 0 0}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.nav-row .btn{flex:1}
+.nav-row .back{flex:0 0 auto}
+.yn{display:grid;gap:14px}
+.yn-q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.yn-q:last-child{border:0;padding-bottom:0}
+.yn-q p{margin:0;font-weight:500;font-size:15px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-width:64px;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--head);color:#fff}
+.fields{display:grid;gap:12px}
+.fields label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute);line-height:1.45;margin-top:4px}
+.consent input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--head)}
+.small{font-size:13px;color:var(--mute)}
+
+/* results */
+.res h3{font-size:24px}
+.range{font:700 clamp(30px,6vw,40px)/1.05 Lexend,"Helvetica Neue",Arial,sans-serif;margin:4px 0 10px;letter-spacing:-.01em}
+.badge{display:inline-flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:8px;font-weight:600;font-size:14px;line-height:1.4;background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.note{background:var(--warn-bg);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.pay div{background:var(--panel);padding:12px}
+.pay b{display:block;font:700 22px Lexend,"Helvetica Neue",Arial,sans-serif}
+.pay span{font-size:13px;color:var(--mute)}
+@media(max-width:420px){.pay{grid-template-columns:minmax(0,1fr)}}
+.costs{width:100%;border-collapse:collapse;font-size:15px}
+.costs td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.costs td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:10px}
+.costs small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.costs tr.tot td{border:0;font-weight:700;font-size:17px;padding-top:12px}
+.res ul{padding-left:20px;margin:0 0 16px}.res li{margin-bottom:6px}
+.res .btn{width:100%;margin-top:14px}
+
+/* how it works */
+.how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}.how img,.faq-grid img{display:block;width:100%;height:100%;max-height:520px;object-fit:cover;border-radius:16px}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr)}.how img{max-height:300px}}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20px;counter-reset:s}.steps div{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;border-top:0!important;padding-top:0!important}.steps div::before{grid-row:span 2;margin:0!important}.steps h3{margin:6px 0 4px}.steps p{margin:0}
+.steps div{border-top:3px solid var(--head);padding-top:16px}
+.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 18px Lexend,"Helvetica Neue",Arial,sans-serif;margin-bottom:14px}
+.steps p{color:var(--mute)}
+
+
+/* cash flow section */
+.cf{background:var(--band);color:var(--band-ink)}.cf h2{color:#fff}
+.cf .lede{color:#cfd3f0;max-width:46em;font-size:17px}
+.cf-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end;margin-top:28px}
+@media(max-width:860px){.cf-grid{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;height:88px;border-radius:12px;overflow:hidden;background:#161c5c}
+.bar i{display:block;height:100%;transition:width .4s}
+.bar .d{background:#8e94cc}.bar .r{background:#ffffff}.bar .c{background:#da2128}
+.bar-scale{display:flex;justify-content:space-between;font-size:14px;color:#cfd3f0;margin-top:8px}
+.keys{display:grid;gap:14px}
+.keys div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.keys i{width:16px;height:16px;border-radius:4px;align-self:center}
+.keys b{font:700 22px Lexend,"Helvetica Neue",Arial,sans-serif}
+.keys span{color:#cfd3f0;font-size:14px;display:block}
+.cf-max{margin-top:28px;padding-top:20px;border-top:1px solid #3a42a0;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+.cf-max b{font:700 clamp(28px,4vw,40px) Lexend,"Helvetica Neue",Arial,sans-serif;color:#fff}
+.tag{display:inline-block;font-size:13px;padding:3px 8px;border-radius:6px;background:#161c5c;color:#cfd3f0;margin-bottom:14px}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:start}.faq-grid img{position:sticky;top:92px;height:auto;aspect-ratio:4/5}
+@media(max-width:900px){.faq-grid{grid-template-columns:minmax(0,1fr)}.faq-grid img{position:static;aspect-ratio:16/9;max-height:300px}}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font:600 19px/1.3 Lexend,"Helvetica Neue",Arial,sans-serif;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:16px;font-size:28px;font-weight:400;color:var(--acc)}summary{color:var(--head)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);padding-bottom:12px;max-width:62ch}
+
+/* footer */
+footer{background:var(--panel);font-size:14px;color:var(--mute)}
+footer h3{color:var(--head);font-size:16px}
+footer ul{padding-left:18px;margin:0}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:800px){.foot-grid{grid-template-columns:minmax(0,1fr)}}
+.copy{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <a class="logo" href="#top" aria-label="SBA Loan Guy home">
+   <img src="data:image/jpeg;base64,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" alt="SBA Loan Guy" width="210" height="40">
+  </a>
+  <a class="btn" href="#calc" data-go>Get my estimate</a>
+ </div>
+</nav>
+
+<main id="top">
+<section class="hero-band">
+<div class="wrap hero">
+ <div class="intro">
+  <h1>How much could your business borrow with an SBA loan?</h1>
+  <p class="lede">Answer 10 quick questions and see an estimated SBA 7(a) loan range, monthly payment and closing costs, sized the way lenders size them: from your cash flow.</p>
+ </div>
+
+
+ <div class="card" id="calc" aria-live="polite">
+  <div class="card-top" id="top-bar">
+   <div class="prog-row"><span id="prog-label">Question 1 of 10</span><span id="prog-pct">0%</span></div>
+   <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" id="prog"><i id="prog-fill"></i></div>
+  </div>
+  <div class="card-body" id="card-body"></div>
+ </div>
+  <ul class="trust">
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>No credit pull</b><span>Your estimate comes from your answers only.</span></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><div><b>About 2 minutes</b><span>One question per screen. See your numbers right away.</span></div></li>
+   <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/></svg><div><b>Agent, not a lender</b><span>We help you find SBA lenders that may be a fit for your deal.</span></div></li>
+  </ul>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <div class="how">
+  <img src="images/advisor.jpg" alt="Business owners reviewing loan paperwork with an advisor" width="800" height="533" loading="lazy">
+  <div>
+  <h2>How it works</h2>
+  <div class="steps">
+   <div><h3>Answer 10 questions</h3><p>Loan purpose, cash flow, current debt, credit range and cash for a down payment. No documents needed.</p></div>
+   <div><h3>See your estimate</h3><p>An estimated loan range, monthly payment and closing costs, based on SBA 7(a) rate caps and how lenders size loans.</p></div>
+   <div><h3>Talk it through on a free call</h3><p>An SBA Loan Guy agent goes over your numbers and which SBA lenders may be a fit for your deal.</p></div>
+  </div>
+  </div>
+  </div>
+ </div>
+</section>
+
+<section class="band cf" id="cashflow">
+ <div class="wrap">
+  <h2>Lenders size the loan from your cash flow</h2>
+  <p class="lede">SBA lenders want your cash flow to cover all your debt payments with a 25% cushion left over. What's left after your existing debt and that cushion is the room for a new loan payment.</p>
+  <span class="tag" id="cf-tag">Example numbers. Your answers update this bar.</span>
+  <div class="cf-grid">
+   <div>
+    <div class="bar" role="img" id="bar" aria-label="Cash flow split"><i class="d" id="bar-d"></i><i class="r" id="bar-r"></i><i class="c" id="bar-c"></i></div>
+    <div class="bar-scale"><span>$0</span><span id="bar-total">Yearly cash flow</span></div>
+   </div>
+   <div class="keys">
+    <div><i style="background:#8e94cc"></i><span>Existing debt payments<span>per year</span></span><b id="k-d"></b></div>
+    <div><i style="background:#fff"></i><span>Room for a new loan payment<span>per year</span></span><b id="k-r"></b></div>
+    <div><i style="background:#da2128"></i><span>25% cushion lenders keep<span>per year</span></span><b id="k-c"></b></div>
+   </div>
+  </div>
+  <div class="cf-max"><span>That room supports an estimated loan of up to</span><b id="cf-max"></b><span id="cf-note" style="color:#cfd3f0;font-size:14px"></span></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap faq-grid">
+ <img src="images/owner.jpg" alt="Small business owner standing at her workshop bench" width="800" height="533" loading="lazy">
+ <div class="faq">
+  <h2>Questions people ask</h2>
+  <details><summary>Is this a pre-approval?</summary><p>No. It's an estimate based on your answers and standard SBA 7(a) rules. SBA Loan Guy is a loan agent, not a lender, so we don't make credit decisions. A lender sets the final amount, rate and terms after you apply and they review your documents.</p></details>
+  <details><summary>Is there a fee?</summary><p>The estimate and the call are free. If you get an SBA loan through SBA Loan Guy, our fee is 2% of the loan amount, paid by you. Your estimate shows it in dollars next to the SBA guarantee fee and typical lender and third-party costs.</p></details>
+  <details><summary>Who's a fit for an SBA loan?</summary><p>Usually a for-profit US business where every owner is a US citizen, with no bankruptcy in the last 7 years, no past loan defaults (including government loans), a credit score of 680 or higher, and enough cash flow to cover all debt payments with a 25% cushion. We work with requests of $125,000 and up.</p></details>
+  <details><summary>Can startups get an SBA loan?</summary><p>Yes, startups may be a fit. Use your projected first-year numbers in the calculator. Lenders typically expect you to put in at least 10% of the total project from your own cash, so for startups and business purchases we cap the estimate at 9 times your down payment.</p></details>
+  <details><summary>Will this pull my credit?</summary><p>No. The calculator only uses the credit range you pick. A lender checks your credit later, only if you decide to apply and give them permission.</p></details>
+ </div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <div class="foot-grid">
+   <div>
+    <h3>Disclaimer</h3>
+    <p id="disclaimer">SBA Loan Guy is a loan agent, not a lender. We do not make loans or credit decisions. This calculator provides an estimate only, based on the information you enter and the assumptions listed here. It is not a loan offer, a commitment to lend or a pre-approval, and it is not a decision on eligibility for any loan amount. Actual loan amounts, rates, terms and fees are set by the lender after a full application and underwriting, and may differ from this estimate. Using this calculator does not affect your credit score. SBA Loan Guy is not affiliated with or endorsed by the U.S. Small Business Administration.</p>
+   </div>
+   <div>
+    <h3>Assumptions</h3>
+    <ul>
+     <li>Prime rate <span id="a-prime"></span>, plus the SBA's maximum variable-rate spread for the loan size: up to $50K +6.5%, $50K to $250K +6.0%, $250K to $350K +4.5%, over $350K +3.0%.</li>
+     <li>10-year term; 25-year term for commercial real estate.</li>
+     <li>Cash flow must cover all debt payments 1.25 times.</li>
+     <li>Business purchases and startups: loan capped at 9 times your down payment (10% down).</li>
+     <li>Maximum SBA 7(a) loan of $5,000,000. Ranges rounded down to the nearest $5,000.</li>
+     <li>SBA guarantee fee per FY2027 tiers. Lender and third-party costs vary by lender.</li>
+    </ul>
+   </div>
+  </div>
+  <p class="copy">© <span id="yr"></span> SBA Loan Guy</p>
+ </div>
+</footer>
+
+<script>
+{
+/* ================= SETTINGS (edit these) ================= */
+const CFG = {
+ PRIME: 7.25,              // Prime rate in %. The only rate input.
+ GHL_WEBHOOK_URL: '',      // GHL workflow "Inbound Webhook" trigger URL. Empty = nothing is sent.
+ BOOK_CALL_URL: '#',       // SBA Loan Guy GHL calendar link (pending from Jose)
+ // How credit under 680 is handled:
+ //  'estimate' = full estimate with a "Needs a 680 credit score" badge and note (Jose's decision, Dec 17)
+ //  'stop'     = "Let's get your credit to 680 first" screen, no number (original brief)
+ CREDIT_MODE: 'estimate',
+ MIN_LOAN: 125000,
+ MIN_MAX: 25000,
+ SBA_CAP: 5000000
+};
+
+/* ================= MATH (pure functions) ================= */
+/*MATH*/
+const M = {
+ spread(L){ return L<=50000?6.5 : L<=250000?6.0 : L<=350000?4.5 : 3.0; },
+ rate(L, prime){ return prime + M.spread(L); },
+ pmt(L, ratePct, n){ const r = ratePct/1200; return r ? L*r/(1-(1+r)**-n) : L/n; },
+ pv(p, ratePct, n){ const r = ratePct/1200; return r ? p*(1-(1+r)**-n)/r : p*n; },
+ floor5k(x){ return Math.max(0, Math.floor(x/5000)*5000); },
+ guaranteeFee(L){
+  const gp = L*(L<=150000 ? .85 : .75);
+  if (L<=150000) return gp*.02;
+  if (L<=700000) return gp*.03;
+  return Math.min(gp,1e6)*.035 + Math.max(0,gp-1e6)*.0375;
+ },
+ // a: {purpose, amount, tib, cashflow, debt, down}; returns all numbers for the result
+ estimate(a, prime, cap){
+  const n = a.purpose==='realestate' ? 300 : 120;
+  const cushion = a.cashflow - a.cashflow/1.25;
+  const room = Math.max(0, a.cashflow/1.25 - a.debt*12);
+  let r = prime + 3.0, cfMax = 0;
+  for (let i=0;i<4;i++){ cfMax = M.pv(room/12, r, n); r = M.rate(cfMax, prime); }
+  cfMax = M.pv(room/12, r, n);
+  const equityRule = a.purpose==='business' || a.tib==='startup';
+  const eqCap = equityRule ? a.down*9 : Infinity;
+  const rawHigh = Math.min(cfMax, eqCap, cap);
+  const high = M.floor5k(rawHigh);
+  const low = M.floor5k(high*.8);
+  const limit = rawHigh===cap ? 'cap' : eqCap<cfMax ? 'down' : 'cashflow';
+  const loan = Math.min(a.amount, high);
+  const rate = M.rate(loan, prime);
+  const payment = M.pmt(loan, rate, n);
+  const gFee = M.guaranteeFee(loan), ourFee = loan*.02;
+  const lenderLo = Math.max(2500, loan*.005), lenderHi = Math.max(6000, loan*.015);
+  return {n, room, cushion, cfMax, eqCap, equityRule, high, low, limit, loan, rate, payment,
+   gFee, ourFee, lenderLo, lenderHi, totalLo: gFee+ourFee+lenderLo, totalHi: gFee+ourFee+lenderHi,
+   fits: a.amount<=high};
+ },
+ // Routing, checked in order. Returns {tag, screen}
+ route(a, e, creditMode, minLoan, minMax){
+  if (a.citizens!=='yes' || a.bankruptcy!=='no' || a.default!=='no') return {tag:'sbalg-knockout', screen:'knockout'};
+  const lowCredit = a.credit==='lt650' || a.credit==='650-679';
+  const rest = a.amount<minLoan ? 'under125k' : e.high<minMax ? 'cashflow' : 'estimate';
+  if (lowCredit) return {tag:'sbalg-credit', screen: creditMode==='stop' ? 'credit' : rest, lowCredit:true};
+  return {tag:'sbalg-'+rest, screen:rest};
+ }
+};
+/*END*/
+
+/* ================= QUESTIONS ================= */
+const Q = [
+ {id:'purpose', type:'choice', q:'What do you need the loan for?', opts:[['business','Buying a business'],['realestate','Commercial real estate'],['equipment','Equipment'],['working','Working capital']]},
+ {id:'amount', type:'money', q:'How much are you looking to borrow?', hint:'Your best guess is fine.'},
+ {id:'tib', type:'choice', q:'How long have you been in business?', opts:[['startup','Not started yet'],['lt2','Under 2 years'],['2-5','2 to 5 years'],['5plus','5+ years']]},
+ {id:'revenue', type:'money', q:()=>A.tib==='startup'?'What revenue do you project for your first year?':'What was your revenue last year?', hint:()=>A.tib==='startup'?'Use your projection.':'Gross sales from your last tax return.'},
+ {id:'cashflow', type:'money', q:()=>A.tib==='startup'?'What net profit plus owner pay do you project for your first year?':'Net profit plus owner pay on your last tax return?', hint:'Add your net profit and what you paid yourself. Lenders call this cash flow.'},
+ {id:'debt', type:'money', zero:true, q:'What do you pay each month on current business debt?', hint:'All loans, leases and lines of credit. Enter 0 if none.'},
+ {id:'credit', type:'choice', q:'What is your credit score?', hint:'Your best estimate. We do not check your credit.', opts:[['lt650','Below 650'],['650-679','650 to 679'],['680-719','680 to 719'],['720plus','720+']]},
+ {id:'down', type:'money', zero:true, q:'How much cash do you have for a down payment?', hint:'Cash you could put into the deal. Enter 0 if none.'},
+ {id:'collateral', type:'choice', q:'What collateral could you offer?', opts:[['realestate','Real estate'],['equipment','Equipment or vehicles'],['both','Both'],['none','None']]},
+ {id:'ko', type:'yesno', q:'Three last questions', items:[['citizens','Are all owners US citizens?'],['bankruptcy','Any bankruptcy in the last 7 years?'],['default','Ever defaulted on a loan, including a government loan?']]}
+];
+const LABEL = {}; Q.forEach(x=>x.opts&&x.opts.forEach(([v,l])=>LABEL[x.id+':'+v]=l));
+
+/* ================= STATE ================= */
+let step = 0, A = {}, C = {first:'',last:'',email:'',phone:'',consent:false}, done = null;
+const $ = id => document.getElementById(id);
+const body = $('card-body');
+const usd = x => '$'+Math.round(x).toLocaleString('en-US');
+const usdK = x => '$'+Math.round(x/1000).toLocaleString('en-US')+'K';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = f => typeof f==='function' ? f() : f;
+const num = s => +String(s||'').replace(/[^0-9.]/g,'') || 0;
+
+const hot = window.claude?.hot;
+hot?.snapshot(()=>({step, A, C, done: !!done}));
+
+function setProgress(){
+ const total = Q.length;
+ const shown = Math.min(step+1, total);
+ const pct = done ? 100 : Math.round(step/total*100);
+ $('prog-label').textContent = done ? 'Your estimate' : step>=total ? 'Almost done' : `Question ${shown} of ${total}`;
+ $('prog-pct').textContent = pct+'%';
+ $('prog-fill').style.width = pct+'%';
+ $('prog').setAttribute('aria-valuenow', pct);
+}
+
+function render(focus){
+ setProgress();
+ if (done) return renderResult();
+ if (step>=Q.length) return renderContact(focus);
+ const x = Q[step];
+ let h = `<div class="step"><h3 tabindex="-1" id="qh">${esc(val(x.q))}</h3>${x.hint?`<p class="hint">${esc(val(x.hint))}</p>`:''}`;
+ if (x.type==='choice'){
+  h += `<div class="opts">${x.opts.map(([v,l])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${A[x.id]===v}">${l}</button>`).join('')}</div>`;
+ } else if (x.type==='money'){
+  const v = A[x.id];
+  h += `<div class="money"><span>$</span><input type="text" inputmode="numeric" id="in-${x.id}" autocomplete="off" aria-label="${esc(val(x.q))}" value="${v!=null?Math.round(v).toLocaleString('en-US'):''}" placeholder="0"></div>`;
+ } else {
+  h += `<div class="yn">${x.items.map(([k,l])=>`<div class="yn-q"><p>${l}</p><div class="seg" role="group" aria-label="${l}">${['yes','no'].map(v=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${A[k]===v}">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>`).join('')}</div>`;
+ }
+ h += `<p class="err" id="err"></p><div class="nav-row">${step>0?'<button type="button" class="btn ghost back" id="back">Back</button>':''}${x.type!=='choice'?'<button type="button" class="btn" id="next">Next</button>':''}</div></div>`;
+ body.innerHTML = h;
+ const inp = body.querySelector('input');
+ if (inp){
+  inp.addEventListener('input',()=>{ const n=num(inp.value); inp.value = inp.value.trim()===''?'':n.toLocaleString('en-US'); A[x.id]=inp.value===''?undefined:n; updateBar(); });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') next(); });
+ }
+ if (focus) (inp || $('qh')).focus({preventScroll:true});
+}
+
+function next(){
+ const x = Q[step], err = $('err');
+ if (x && x.type==='money'){
+  const v = A[x.id];
+  if (v==null || (!x.zero && v<=0)) { err.textContent = x.zero ? 'Enter an amount, or 0.' : 'Enter an amount.'; return; }
+ }
+ if (x && x.type==='yesno' && x.items.some(([k])=>!A[k])) { err.textContent = 'Answer all three to continue.'; return; }
+ step++; render(true);
+}
+
+body.addEventListener('click',e=>{
+ const b = e.target.closest('button'); if(!b) return;
+ if (b.id==='back'){ step--; render(true); return; }
+ if (b.id==='next'){ next(); return; }
+ if (b.id==='restart'){ step=0; A={}; done=null; updateBar(); render(true); return; }
+ const x = Q[step];
+ if (b.classList.contains('opt')){ A[x.id]=b.dataset.v; render(); setTimeout(next,160); return; }
+ if (b.dataset.k){ A[b.dataset.k]=b.dataset.v; b.parentNode.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b)); }
+});
+
+/* ================= CONTACT ================= */
+function renderContact(focus){
+ body.innerHTML = `<form class="step" id="cform" novalidate>
+  <h3 tabindex="-1" id="qh">Where should we send your estimate?</h3>
+  <p class="hint">Your estimate shows on the next screen.</p>
+  <div class="fields">
+   <label>First name<input type="text" id="c-first" autocomplete="given-name" required value="${esc(C.first)}"></label>
+   <label>Last name<input type="text" id="c-last" autocomplete="family-name" required value="${esc(C.last)}"></label>
+   <label>Email<input type="email" id="c-email" autocomplete="email" required value="${esc(C.email)}"></label>
+   <label>Mobile phone<input type="tel" id="c-phone" autocomplete="tel" inputmode="tel" required value="${esc(C.phone)}"></label>
+   <label class="consent"><input type="checkbox" id="c-consent" ${C.consent?'checked':''}><span>I agree to receive calls and text messages from SBA Loan Guy about my estimate and SBA loan options at the number above, including by automated means. Consent is not a condition of any service. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+  </div>
+  <p class="err" id="err"></p>
+  <div class="nav-row"><button type="button" class="btn ghost back" id="back">Back</button><button type="submit" class="btn" id="submit">See my estimate</button></div>
+  <p class="small" style="margin-top:12px">Estimate only. Not a loan offer or credit decision.</p>
+ </form>`;
+ const f = $('cform');
+ f.addEventListener('input',()=>{ C.first=$('c-first').value; C.last=$('c-last').value; C.email=$('c-email').value; C.phone=$('c-phone').value; C.consent=$('c-consent').checked; });
+ f.addEventListener('submit',submit);
+ if (focus) $('c-first').focus({preventScroll:true});
+}
+
+function submit(e){
+ e.preventDefault();
+ const err = $('err');
+ if (!C.first.trim() || !C.last.trim()) { err.textContent='Enter your first and last name.'; return; }
+ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(C.email.trim())) { err.textContent='Enter a valid email.'; return; }
+ if (C.phone.replace(/\D/g,'').length<10) { err.textContent='Enter a 10-digit mobile number.'; return; }
+ const est = M.estimate(A, CFG.PRIME, CFG.SBA_CAP);
+ const rt = M.route(A, est, CFG.CREDIT_MODE, CFG.MIN_LOAN, CFG.MIN_MAX);
+ done = {est, rt};
+ sendToGHL(est, rt);
+ render();
+ $('qh')?.focus({preventScroll:true});
+ $('calc').scrollIntoView({block:'start'});
+}
+
+/* ================= GHL ================= */
+function sendToGHL(est, rt){
+ const p = new URLSearchParams(location.search);
+ const reasons = koReasons().join(' | ');
+ const showNums = ['estimate'].includes(rt.screen);
+ const data = {
+  first_name:C.first.trim(), last_name:C.last.trim(), email:C.email.trim(), phone:C.phone.trim(),
+  sms_call_consent: C.consent ? 'Yes' : 'No',
+  tags: rt.tag, sbalg_outcome: rt.tag.replace('sbalg-',''),
+  sbalg_loan_purpose: LABEL['purpose:'+A.purpose], sbalg_amount_requested: A.amount,
+  sbalg_time_in_business: LABEL['tib:'+A.tib], sbalg_revenue: A.revenue, sbalg_cash_flow: A.cashflow,
+  sbalg_monthly_debt: A.debt, sbalg_credit_score: LABEL['credit:'+A.credit], sbalg_down_payment: A.down,
+  sbalg_collateral: LABEL['collateral:'+A.collateral],
+  sbalg_all_owners_us_citizens: A.citizens, sbalg_bankruptcy_7yrs: A.bankruptcy, sbalg_prior_default: A.default,
+  sbalg_knockout_reasons: reasons,
+  sbalg_est_low: showNums?est.low:'', sbalg_est_high: showNums?est.high:'',
+  sbalg_est_payment: showNums?Math.round(est.payment):'', sbalg_est_rate: showNums?est.rate.toFixed(2):'',
+  sbalg_est_term_months: est.n, sbalg_est_loan_basis: showNums?est.loan:'',
+  sbalg_est_limit: est.limit, sbalg_request_fits: est.fits?'Yes':'No',
+  sbalg_guarantee_fee: showNums?Math.round(est.gFee):'', sbalg_our_fee: showNums?Math.round(est.ourFee):'',
+  sbalg_closing_low: showNums?Math.round(est.totalLo):'', sbalg_closing_high: showNums?Math.round(est.totalHi):'',
+  sbalg_prime_used: CFG.PRIME,
+  utm_source:p.get('utm_source')||'', utm_medium:p.get('utm_medium')||'', utm_campaign:p.get('utm_campaign')||'',
+  utm_content:p.get('utm_content')||'', utm_term:p.get('utm_term')||'', gclid:p.get('gclid')||'', fbclid:p.get('fbclid')||'',
+  page_url: location.href.split('#')[0]
+ };
+ if (!CFG.GHL_WEBHOOK_URL) { console.info('GHL webhook not set. Payload:', data); return; }
+ // Form-encoded + no-cors keeps this a simple request (no CORS preflight). GHL inbound webhooks read form bodies.
+ fetch(CFG.GHL_WEBHOOK_URL, {method:'POST', mode:'no-cors', keepalive:true, body:new URLSearchParams(Object.entries(data).map(([k,v])=>[k,v??'']))}).catch(()=>{});
+}
+
+function koReasons(){
+ const r = [];
+ if (A.citizens!=='yes') r.push('Not every owner is a US citizen. SBA loans currently require all owners to be US citizens.');
+ if (A.bankruptcy!=='no') r.push('A bankruptcy in the last 7 years.');
+ if (A.default!=='no') r.push('A past default on a loan, including a government loan.');
+ return r;
+}
+
+/* ================= RESULTS ================= */
+const CREDIT_NOTE = "One thing first: you'd need a 680 credit score to move forward. Your cash flow supports the range above, but our lenders look for 680 or higher. Most people get there in a few months by paying down card balances and fixing report errors. Book a call and we'll tell you where to start.";
+const bookBtn = (t='Book a free call') => `<a class="btn" href="${esc(CFG.BOOK_CALL_URL)}" target="_blank" rel="noopener">${t}</a>`;
+const creditTail = () => done.rt.lowCredit ? `<p class="note">Also: our lenders look for a 680 credit score or higher. Paying down card balances and fixing report errors is usually the fastest way there.</p>` : '';
+
+function renderResult(){
+ const {est:e, rt} = done;
+ const S = {
+  knockout: ()=>`<h3 tabindex="-1" id="qh">An SBA loan isn't a fit right now</h3>
+   <p>Based on your answers, SBA lenders would likely not move forward because of:</p>
+   <ul>${koReasons().map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+   <p>If something here changes, or you'd like to talk through other options, we're happy to help.</p>${bookBtn('Book a free call')}`,
+  credit: ()=>`<h3 tabindex="-1" id="qh">Let's get your credit to 680 first</h3>
+   <p>Our SBA lenders look for a credit score of 680 or higher. Most people get there in a few months.</p>
+   <ul><li>Pay credit card balances below 30% of each limit.</li><li>Pull your free reports and dispute any errors.</li><li>Keep every payment on time from here on.</li></ul>
+   <p>Book a call and we'll tell you where to start.</p>${bookBtn()}`,
+  under125k: ()=>`<h3 tabindex="-1" id="qh">Your request is under our $125,000 minimum</h3>
+   <p>You asked about ${usd(A.amount)}. SBA Loan Guy works with SBA requests of $125,000 and up.</p>
+   <p>Book a free call and we'll talk through your options for a smaller amount.</p>${creditTail()}${bookBtn()}`,
+  cashflow: ()=>`<h3 tabindex="-1" id="qh">${e.limit==='down'&&e.room>0?"Your down payment doesn't support a loan yet":"Your cash flow doesn't support new debt yet"}</h3>
+   ${e.limit==='down'&&e.room>0
+    ? `<p>For business purchases and startups, lenders typically want at least 10% down from your own cash. With ${usd(A.down)} down, the estimate tops out under $25,000.</p><ul><li>Build up cash for the down payment.</li><li>Ask whether the seller would carry part of the price.</li><li>Consider bringing in a partner with cash to invest.</li></ul>`
+    : `<p>Lenders want your cash flow to cover every debt payment with a 25% cushion. After your current debt payments of ${usd(A.debt*12)} a year, that leaves about ${usd(e.room)} a year for a new loan payment, which isn't enough yet.</p>
+   <p><b>What helps:</b></p><ul><li>Pay down or pay off existing business debt to free up monthly cash.</li><li>Grow net profit and owner pay on your next tax return.</li><li>Ask for a smaller amount, or look at real estate loans, which run 25 years.</li></ul>`}
+   ${creditTail()}${bookBtn('Book a free call to plan your next step')}`,
+  estimate: ()=>{
+   const badge = rt.lowCredit
+    ? `<span class="badge warn">Needs a 680 credit score to move forward</span><p class="note">${CREDIT_NOTE}</p>`
+    : e.fits
+     ? `<span class="badge">Your ${usd(A.amount)} request fits inside this range</span>`
+     : `<span class="badge warn">Your ${usd(A.amount)} request is above this range. ${e.limit==='down'?'Your cash for the down payment is the limit (lenders want 10% down).':e.limit==='cap'?'The SBA 7(a) maximum is $5,000,000.':'Your cash flow is the limit.'}</span>`;
+   const yrs = e.n/12;
+   return `<h3 tabindex="-1" id="qh" style="margin-bottom:2px">Your estimated SBA 7(a) loan range</h3>
+    <div class="range">${usd(e.low)} – ${usd(e.high)}</div>
+    ${badge}
+    <div class="pay">
+     <div><b>${usd(e.payment)}</b><span>Est. monthly payment</span></div>
+     <div><b>~${e.rate.toFixed(2)}%</b><span>Est. variable rate</span></div>
+     <div><b>${yrs} years</b><span>Term</span></div>
+    </div>
+    <p class="small" style="margin-top:-6px">Payment and costs on ${usd(e.loan)}${e.fits?', the amount you asked for':', the top of your range'}.</p>
+    <h3 style="font-size:17px;margin-top:18px">Estimated closing costs</h3>
+    <table class="costs">
+     <tr><td>SBA guarantee fee<small>Set by the SBA, FY2027 tiers</small></td><td>${usd(e.gFee)}</td></tr>
+     <tr><td>SBA Loan Guy fee<small>2% of the loan, paid by you</small></td><td>${usd(e.ourFee)}</td></tr>
+     <tr><td>Lender and third-party costs<small>Varies by lender</small></td><td>${usd(e.lenderLo)} – ${usd(e.lenderHi)}</td></tr>
+     <tr class="tot"><td>Estimated total</td><td>${usdK(e.totalLo)} – ${usdK(e.totalHi)}</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">Manufacturers and rural businesses may have the SBA guarantee fee waived on loans of $700,000 or less.</p>
+    ${bookBtn()}
+    <p class="small" style="margin-top:12px">This is an estimate, not a loan offer. The lender sets final terms after you apply.</p>`;
+  }
+ };
+ body.innerHTML = `<div class="res">${S[rt.screen]()}<p style="margin-top:14px;text-align:center"><button type="button" class="btn ghost" id="restart" style="width:auto;min-height:44px">Start over</button></p></div>`;
+ updateBar();
+}
+
+/* ================= CASH FLOW BAR ================= */
+const EXAMPLE = {purpose:'business', amount:500000, tib:'5plus', cashflow:260000, debt:2500, down:60000};
+function updateBar(){
+ const mine = A.cashflow>0;
+ const a = mine ? {...EXAMPLE, ...A, debt:A.debt||0, down:A.down??EXAMPLE.down} : EXAMPLE;
+ if (mine && A.down==null) a.purpose = A.purpose||'working'; // no down payment yet: show cash-flow max only
+ const e = M.estimate(a, CFG.PRIME, CFG.SBA_CAP);
+ const cf = a.cashflow, debtY = Math.min(a.debt*12, cf), cush = Math.min(e.cushion, cf-debtY), room = e.room;
+ $('bar-d').style.width = debtY/cf*100+'%';
+ $('bar-r').style.width = room/cf*100+'%';
+ $('bar-c').style.width = cush/cf*100+'%';
+ $('k-d').textContent = usd(a.debt*12);
+ $('k-r').textContent = usd(room);
+ $('k-c').textContent = usd(e.cushion);
+ $('bar-total').textContent = usd(cf)+' yearly cash flow';
+ $('bar').setAttribute('aria-label', `Of ${usd(cf)} yearly cash flow: ${usd(a.debt*12)} existing debt, ${usd(room)} room for a new loan payment, ${usd(e.cushion)} cushion`);
+ $('cf-max').textContent = usd(M.floor5k(Math.min(e.cfMax, CFG.SBA_CAP)));
+ $('cf-note').textContent = `at about ${M.rate(e.cfMax,CFG.PRIME).toFixed(2)}% over ${e.n/12} years, before any down-payment limit`;
+ $('cf-tag').textContent = mine ? 'Based on your answers' : 'Example: $260,000 cash flow, $2,500 a month in existing debt. Your answers update this bar.';
+}
+
+/* ================= BOOT ================= */
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();$('calc').scrollIntoView({block:'start'});setTimeout(()=>($('qh')||body.querySelector('button'))?.focus({preventScroll:true}),400);}));
+$('a-prime').textContent = CFG.PRIME.toFixed(2)+'%';
+$('yr').textContent = new Date().getFullYear();
+
+function start(d){
+ if (d && d.A){ step=d.step|0; A=d.A; C=d.C||C;
+  if (d.done && step>=Q.length){ const est=M.estimate(A,CFG.PRIME,CFG.SBA_CAP); done={est, rt:M.route(A,est,CFG.CREDIT_MODE,CFG.MIN_LOAN,CFG.MIN_MAX)}; } }
+ updateBar(); render(false);
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
